@@ -61,7 +61,7 @@ partial_alloc gcpsa_allocation(input_sch_ch_prob* myiscp) {
 }
 */
 
-partial_alloc NEW_gcpsa_allocation(input_sch_ch_prob* myiscp, int allowed_speed_type) {
+partial_alloc gcpsa_allocation(input_sch_ch_prob* myiscp) {
   int j, nsc, max_slack_school;
 
   int* coarse;
@@ -90,7 +90,7 @@ partial_alloc NEW_gcpsa_allocation(input_sch_ch_prob* myiscp, int allowed_speed_
   red_scp = reduced_input_scp(myiscp, coarse);
   feas_guide = translate_alloc_for_input_scp(&red_scp, &mcca_alloc);
   destroy_partial_alloc(mcca_alloc);
-  red_scp_alloc = NEW_simple_GCPS_alloc_with_guide(&red_scp, allowed_speed_type, &feas_guide);
+  red_scp_alloc = simple_GCPS_alloc_with_guide(&red_scp, &feas_guide);
   gcpsa_alloc = translate_alloc_for_input_scp(myiscp, &red_scp_alloc);
   destroy_partial_alloc(red_scp_alloc);
   
@@ -106,7 +106,7 @@ partial_alloc NEW_gcpsa_allocation(input_sch_ch_prob* myiscp, int allowed_speed_
     red_scp = reduced_input_scp(myiscp, coarse);
     feas_guide = translate_alloc_for_input_scp(&red_scp, &gcpsa_alloc);
     destroy_partial_alloc(gcpsa_alloc);
-    red_scp_alloc = NEW_simple_GCPS_alloc_with_guide(&red_scp, allowed_speed_type, &feas_guide);
+    red_scp_alloc = simple_GCPS_alloc_with_guide(&red_scp, &feas_guide);
     gcpsa_alloc = translate_alloc_for_input_scp(myiscp, &red_scp_alloc);
     destroy_partial_alloc(red_scp_alloc);
 

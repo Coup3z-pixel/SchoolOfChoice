@@ -3,9 +3,7 @@
 #include "parser.h"
 
 int main(int argc, char const *argv[])
-{
-  int allowed_speed_type;
-  
+{  
   input_sch_ch_prob input_scp;
   process_scp input_process_scp;
   /* partial_alloc gcps_alloc; */
@@ -27,9 +25,7 @@ int main(int argc, char const *argv[])
 
   /* gcps_alloc = simple_GCPS_alloc(&input_scp); */
 
-  allowed_speed_type = 0;
-
-  gcps_alloc = NEW_simple_GCPS_alloc(&input_scp, allowed_speed_type);
+  gcps_alloc = simple_GCPS_alloc(&input_scp);
 
   /*
   if (!partial_allocs_are_same(&gcps_alloc, &gcps_alloc)) {

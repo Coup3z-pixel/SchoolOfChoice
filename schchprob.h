@@ -25,7 +25,6 @@ typedef struct Process_Scp {
   int* no_eligible_schools; /* for each student, the number of eligible schools */
   int** preferences; /* each student's list of eligible schools, from best to worst */
   int_sparse_matrix priorities;  /* each schools's priorities of students */
-  double time_remaining;
 } process_scp;
 
 int get_input_priority(input_sch_ch_prob* myiscp, int i, int j); 
@@ -38,7 +37,13 @@ int maximum_input_priority(input_sch_ch_prob* myiscp);
 
 int maximum_priority(process_scp* myscp);
 
+double maximum_requirement(process_scp* myscp);
+
+double total_requirement(process_scp* myscp);
+
 int* get_favorites(process_scp* working_scp);
+
+int* get_favorite_active_schools(process_scp* working_scp, int* active_schools);
 
 int is_eligible(process_scp* myscp, int i, int j);
 

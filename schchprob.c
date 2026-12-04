@@ -48,6 +48,36 @@ int maximum_input_priority(input_sch_ch_prob* myiscp) {
   return answer;
 }
 
+double maximum_requirement(process_scp* myscp) {
+  int i, nst;
+  
+  double answer;
+
+  nst = myscp->no_students;
+
+  answer = 0.0;
+  for (i = 1; i <= nst; i++) {
+    answer = max(answer, myscp->requirements[i-1]);
+  }
+
+  return answer;
+}
+
+double total_requirement(process_scp* myscp) {
+  int i, nst;
+  
+  double answer;
+
+  nst = myscp->no_students;
+
+  answer = 0.0;
+  for (i = 1; i <= nst; i++) {
+    answer += myscp->requirements[i-1];
+  }
+
+  return answer;
+}
+
 int* get_favorites(process_scp* working_scp) {
   int i;
   int* favorites;
@@ -56,6 +86,36 @@ int* get_favorites(process_scp* working_scp) {
 
   for (i = 1; i <= working_scp->no_students; i++) {
     favorites[i-1] = working_scp->preferences[i-1][0];
+  }
+  
+  return favorites;
+}
+
+int* get_favorite_active_schools(process_scp* working_scp, int* active_schools) {
+  int i, k, nst;
+  int* favorites;
+
+  nst = working_scp->no_students;
+
+  favorites = malloc(working_scp->no_students * sizeof(int));
+
+  for (i = 1; i <= nst; i++) {
+    if (working_scp->requirements[i-1] > 0.000001) {
+      k = 0;
+
+      /* fprintf(stderr, "No eligible schools = %i.\n", working_scp->no_eligible_schools[i-1]); */
+      
+      while (active_schools[working_scp->preferences[i-1][k]-1] == 0) {
+	  k++;
+
+	  fprintf(stderr, "Now k = %i.\n", k);
+	  
+	}
+      favorites[i-1] = working_scp->preferences[i-1][k];
+    }
+    else {
+      favorites[i-1] = 0;
+    }
   }
   
   return favorites;
@@ -424,8 +484,6 @@ process_scp process_scp_from_input(input_sch_ch_prob* myiscp) {
 
   new_scp.priorities = sparse_priorities(myiscp);
 
-  new_scp.time_remaining = 1.0;
-
   return new_scp;
 } 
 
@@ -529,8 +587,6 @@ process_scp left_sub_process_scp(process_scp* myscp, subset* J_subset, subset* P
     }
   }
 
-  new_scp.time_remaining = myscp->time_remaining;
-
   destroy_element_list(J_index);
   destroy_element_list(P_index);
   free(reverse_P_index); 
@@ -614,8 +670,6 @@ process_scp right_sub_process_scp(process_scp* myscp, subset* J_subset,
     }
   }
 
-  new_scp.time_remaining = myscp->time_remaining;
-
   destroy_subset(J_compl);
   destroy_subset(P_compl);
   destroy_element_list(J_index);
@@ -684,8 +738,6 @@ process_scp reduced_scp(process_scp* myscp, int* coarse_cutoffs) {
       answer.priorities.entries[i-1][k-1] = p;
     }
   }
-
-  answer.time_remaining = myscp-> time_remaining;
 
   return answer;
 }
@@ -1011,7 +1063,6 @@ void print_process_scp(process_scp* myscp) {
     }
     printf("\n");
   }
-  printf("The time remaining is %1.3f.\n", myscp->time_remaining);
 }
 
 void fprint_process_scp(process_scp* myscp) {
@@ -1060,7 +1111,6 @@ void fprint_process_scp(process_scp* myscp) {
     }
     fprintf(stderr, "\n");
   }
-  fprintf(stderr, "The time remaining is %1.10f.\n", myscp->time_remaining);
 }
 
 

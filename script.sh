@@ -5,9 +5,9 @@ date
 
 mkdir TestSCPs TestMATs TestEFFs TestDETs
 
-for schno in 10 20 30 40 50
+for schno in 15
 do
-    stuno=10
+    stuno=15
     nameone=sch$schno
     nametwo=stu$stuno
 
@@ -27,7 +27,7 @@ do
 
     cd ../TestMATs
     touch "$MATfilename"
-    ../gcpsa ../TestSCPs/"$SCPfilename" > "$MATfilename"
+    ../gcps ../TestSCPs/"$SCPfilename" > "$MATfilename"
 
     cd ../TestEFFs
     touch "$EFFfilename"

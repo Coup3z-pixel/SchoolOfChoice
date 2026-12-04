@@ -2,6 +2,21 @@
 
 double get_entry(partial_alloc* alloc, int i, int j) {
   double val;
+
+  /*
+  fprintf(stderr, "Going into get_entry, alloc is:\n");
+  fprint_partial_alloc(alloc);
+  exit(0);
+  */
+
+  if (i < 1 || i > alloc->no_students) {
+    fprintf(stderr, "Out of bound stdno in get_entry.\n");
+    exit(0);
+  }
+  if (j < 1 || j > alloc->no_schools) {
+    fprintf(stderr, "Out of bound schno (%i) in get_entry.\n", j);
+    exit(0);
+  }
   
   val = dbl_entry(&(alloc->sparse), i, j);
 
@@ -314,9 +329,10 @@ int students_are_fully_allocated(partial_alloc* my_alloc, process_scp* myscp) {
       sum += get_entry(my_alloc, i, myscp->preferences[i-1][k-1]);
     }
 
-    if (sum <= myscp->time_remaining - 0.000001 || sum >= myscp->time_remaining + 0.000001) {
+    if (sum <= myscp->requirements[i-1] - 0.000001 || sum >= myscp->requirements[i-1] + 0.000001) {
 
-      fprintf(stderr, "Student %i's total allocation is %1.2f.\n", i, sum);
+      fprintf(stderr, "Student %i's total allocation is %1.8f and requirement = %1.8f.\n", i, sum,
+	      myscp->requirements[i-1]); 
       
       answer = 0;
     }
@@ -330,6 +346,8 @@ int is_a_feasible_allocation(partial_alloc* my_alloc, process_scp* myscp) {
   double sum;
   
   if (!students_are_fully_allocated(my_alloc, myscp)) {
+
+    fprintf(stderr, "Some students are not fully allocated.\n");
     return 0;
   }
 
