@@ -36,10 +36,9 @@ partial_alloc GCPS_allocation(input_sch_ch_prob* input,
   
   destroy_pure_alloc(pure_da);    
   
-  input_pr_scp = process_scp_from_input(input);
+  input_pr_scp = process_scp_from_input(input);  
 
-  return GCPS_allocation_with_guide(&input_pr_scp,
-					&feasible_guide, data);
+  return GCPS_allocation_with_guide(&input_pr_scp,&feasible_guide, data);
 }
 
 partial_alloc simple_GCPS_alloc_with_guide(input_sch_ch_prob* input, 
@@ -121,6 +120,8 @@ void descend_to_left_subproblem(process_scp* working_scp,
   partial_alloc left_feas_guide;
   partial_alloc left_increment;
   element_list J_index, P_index;
+
+  fprintf(stderr, "We are descending to the left subproblem.\n");
   
   left_scp = left_sub_process_scp(working_scp, J_subset, P_subset);    
   left_feas_guide = left_sub_process_feasible_guide(feasible_guide, J_subset, P_subset);
@@ -147,6 +148,8 @@ void descend_to_right_subproblem(process_scp* working_scp,
   partial_alloc right_feas_guide;
   partial_alloc right_increment;
   element_list J_index, P_index;
+
+  fprintf(stderr, "We are descending to the right subproblem.\n");
 
   right_scp = right_sub_process_scp(working_scp, J_subset, P_subset);
   destroy_process_scp(*working_scp); 

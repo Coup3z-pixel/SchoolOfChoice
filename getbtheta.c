@@ -8,6 +8,7 @@ int_sparse_matrix* initialize_btheta(process_scp* working_scp, partial_alloc* fe
   
   nst = feasible_guide->no_students;
 
+  
   btheta = malloc(sizeof(int_sparse_matrix));
   *btheta = zero_int_sp_mat_for_process(working_scp);
   
@@ -16,21 +17,41 @@ int_sparse_matrix* initialize_btheta(process_scp* working_scp, partial_alloc* fe
     if (working_scp->requirements[i-1] > 0.000001 &&
 	get_entry(feasible_guide, i, favorites[i-1]) < 0.000001 &&
 	allowed_to_eat[i-1] == 1) {
+
+      if (working_scp->no_eligible_schools[i-1] == 1) {
+	fprintf(stderr, "Somehow it is a mess.\n");
+	fprintf(stderr, "The req of student %i is %1.3f.\n", i, working_scp->requirements[i-1]);
+	fprintf(stderr, "The fg entry is %1.3f.\n", get_entry(feasible_guide, i, favorites[i-1]));
+	fprintf(stderr, "We have favorites[i-1] = %i and wscp->pref[i-1][0] = %i.\n",
+		favorites[i-1], working_scp->preferences[i-1][0]);
+	exit(0);
+      }
       
       set_int_entry(btheta, i, favorites[i-1], 1);
     
       done = 0;
       k = 1;
-      while (!done) {	
+      while (!done && k <= working_scp->no_eligible_schools[i-1]) {
+
+	/*
+	fprintf(stderr, "At failure, i = %i (elig = %i) and k = %i.\n",
+		i, working_scp->no_eligible_schools[i-1], k);
+	*/
+	
         j = working_scp->preferences[i-1][k-1];
-	if (j == favorites[i-1] || get_entry(feasible_guide, i, j) < 0.000001) {
-	  k++;
-	}
-	else {
+	if (j != favorites[i-1] && get_entry(feasible_guide, i, j) > 0.000001) {
 	  done = 1;
 	  set_int_entry(btheta, i, j, -1);
 	}
-      }      
+	else {
+	  k++;
+	}
+      }
+
+      if (!done) {
+	fprintf(stderr, "Somehow we did not find a partner.\n");
+	exit(0);
+      }
     }
   }
 

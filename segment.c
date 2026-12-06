@@ -65,8 +65,7 @@ int* get_top_active_priorities_of_schools(process_scp* working_scp, int* active_
   return top_active_priorities_of_schools;
 }
 
-void alloweds_and_speeds(process_scp* working_scp, 
-			 int* allowed_to_eat) {
+void always_allowed(process_scp* working_scp, int* allowed_to_eat) {
   int i, nst; 
 
   nst = working_scp->no_students;
@@ -74,6 +73,47 @@ void alloweds_and_speeds(process_scp* working_scp,
     for (i = 1; i <= nst; i++) {
       allowed_to_eat[i-1] = 1;
     }
+}
+
+void top_priority_applicants(process_scp* working_scp, int* allowed_to_eat)  {
+  int i, j, k, nst, nsc, deficit, hit;
+
+  int* favorites;
+  int* priority_tops;
+
+  nst = working_scp->no_students;
+  nsc = working_scp->no_schools;
+
+  favorites = get_favorites(working_scp);
+
+  priority_tops = malloc(nsc * sizeof(int));
+  for (j = 1; j <= nsc; j++) {
+    priority_tops[j-1] = 0;
+  }
+  for (i = 1; i <= nst; i++) {
+    for (k = 1; k <= working_scp->no_eligible_schools[i-1]; k++) {
+      j = working_scp->preferences[i-1][k-1];
+      priority_tops[j-1] = max(priority_tops[j-1], int_entry(&(working_scp->priorities), i, j));
+    }
+  }
+
+  deficit = 0;
+  hit = 0;
+  while (!hit) {
+    for (i = 1; i <= nst; i++) {
+      allowed_to_eat[i-1] = 0;
+      j = favorites[i-1];
+      if (working_scp->requirements[i-1] > 0.000001 &&
+	  int_entry(&(working_scp->priorities), i, j) >= priority_tops[j-1] - deficit) {
+	hit = 1;
+	allowed_to_eat[i-1] = 1;
+      }
+    }
+    deficit++;
+  }
+
+  free(favorites);
+  free(priority_tops);
 }
 
 int btheta_is_OK(int_sparse_matrix* btheta, int* favorites, int* allowed_to_eat,
@@ -125,17 +165,19 @@ int compute_next_path_segment_or_find_critical_pair(process_scp* working_scp,
   int_sparse_matrix* btheta;
   int* btheta_sums;
 
+  nst = working_scp->no_students;
+  nsc = working_scp->no_schools;
+
   if (total_requirement(working_scp) < 0.000001) {
     fprintf(stderr, "compute_next_path called on a dead working_scp.\n");
     exit(0);
   } 
 
-  nst = working_scp->no_students;
-  nsc = working_scp->no_schools;
-
   allowed_to_eat = malloc(nst * sizeof(int));
   
-  alloweds_and_speeds(working_scp, allowed_to_eat);
+  /* always_allowed(working_scp, allowed_to_eat); */
+  
+  top_priority_applicants(working_scp, allowed_to_eat);
   
   sch_fully_alloc = compute_fully_allocated_schools(working_scp, feasible_guide);
   
@@ -160,7 +202,12 @@ int compute_next_path_segment_or_find_critical_pair(process_scp* working_scp,
     data->no_segments++;
 
     move_to_endpoint_of_segment(btheta, favorites, allowed_to_eat,
-				    working_scp, feasible_guide, final_alloc);    
+				    working_scp, feasible_guide, final_alloc);
+
+    if (!is_a_feasible_allocation(feasible_guide, working_scp)) {
+      fprintf(stderr, "We wrecked feasiblity.\n");
+      exit(0);
+    }
   }
   
   free(sch_fully_alloc);

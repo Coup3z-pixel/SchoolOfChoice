@@ -5,9 +5,9 @@ date
 
 mkdir TestSCPs TestMATs TestEFFs TestDETs
 
-for schno in 15
+for schno in 5
 do
-    stuno=15
+    stuno=5
     nameone=sch$schno
     nametwo=stu$stuno
 

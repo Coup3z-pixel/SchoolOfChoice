@@ -227,75 +227,30 @@ void adjust_feasible_guide(partial_alloc* feasible_guide, process_scp* myscp,
   nsc = feasible_guide->no_schools;
 
   for (i = 1; i <= nst; i++) {
+    if (allowed_to_eat[i-1]) {
+      increment_entry(feasible_guide, i, favorites[i-1], -delta);
+    }
     for (j = 1; j <= nsc; j++) {
       if (is_eligible(myscp, i, j)) {
-	increment_entry(feasible_guide, i, j, int_entry(theta, i, j) *
-			(double)allowed_to_eat[i-1] * delta);
+	increment_entry(feasible_guide, i, j, int_entry(theta, i, j) * delta);
       }
     }
-  }
-  
-  for (i = 1; i <= nst; i++) { 
-    increment_entry(feasible_guide, i, favorites[i-1],
-		    -delta * (double)allowed_to_eat[i-1]);
   }
 }
 
 void decrement_working_scp(process_scp* working_scp, int* favorites,
 			   int* allowed_to_eat,
 			   double delta) {
-  int i, j, k, nst, nsc, no_elig, cursor;
+  int i,  nst;
 
   nst = working_scp->no_students;
-  nsc = working_scp->no_schools;
 
   for (i = 1; i <= nst; i++ ) {
-    if (working_scp->requirements[i-1] > 0.000001) {
-      working_scp->requirements[i-1] -= delta * (double)allowed_to_eat[i-1];
-      working_scp->quotas[favorites[i-1]-1] -= delta * (double)allowed_to_eat[i-1];
+    if (working_scp->requirements[i-1] > 0.000001 && allowed_to_eat[i-1]) {
+      working_scp->requirements[i-1] -= delta;
+      working_scp->quotas[favorites[i-1]-1] -= delta;
     }
   }
-
-  int* full_schools = malloc(nsc * sizeof(int));
-  for (j = 1; j <= nsc; j++) {
-    if (working_scp->quotas[j-1] < 0.000001) {
-      full_schools[j-1] = 1;
-    }
-    else {
-      full_schools[j-1] = 0;
-    }
-  }
-
-  for (i = 1; i <= nst; i++) {
-    if (working_scp->requirements[i-1] > 0.000001) {
-      no_elig = working_scp->no_eligible_schools[i-1];
-      for (k = 1; k <= no_elig; k++) {
-	if (full_schools[working_scp->preferences[i-1][k-1]-1] == 1) {
-	  working_scp->no_eligible_schools[i-1]--;	
-	  working_scp->preferences[i-1][k-1] = 0;
-	}
-      }
-      if (working_scp->no_eligible_schools[i-1] < no_elig) {
-	int* temp = malloc(no_elig * sizeof(int));
-	for (k = 1; k <= no_elig; k++) {
-	  temp[k-1] = working_scp->preferences[i-1][k-1];
-	}
-	free(working_scp->preferences[i-1]);
-	working_scp->preferences[i-1] = malloc(working_scp->no_eligible_schools[i-1] *
-					       sizeof(int));
-	cursor = 0;
-	for (k = 1; k <= no_elig; k++) {
-	  if (temp[k-1] != 0) {
-	    cursor++;
-	    working_scp->preferences[i-1][cursor-1] = temp[k-1];
-	  }
-	}
-	free(temp);
-      }
-    }
-  }
-
-  free(full_schools);
 }
 
 void move_to_endpoint_of_segment(int_sparse_matrix* theta, 
@@ -305,16 +260,8 @@ void move_to_endpoint_of_segment(int_sparse_matrix* theta,
 				 partial_alloc* feasible_guide,
 				 partial_alloc* final_alloc) {
   double delta;
-
-  if (total_requirement(working_scp) < 0.000001) {
-    fprintf(stderr, "move_to_endpoint called on a dead working_scp.\n");
-    exit(0);
-  }
   
-  delta = time_until_trajectory_change(theta,
-				       favorites, 
-				       allowed_to_eat,
-				       working_scp,
+  delta = time_until_trajectory_change(theta, favorites, allowed_to_eat, working_scp,
 				       feasible_guide);
   
   augment_partial_alloc(final_alloc, favorites, allowed_to_eat, delta);

@@ -79,13 +79,24 @@ double total_requirement(process_scp* myscp) {
 }
 
 int* get_favorites(process_scp* working_scp) {
-  int i;
+  int i, j, k, done;
   int* favorites;
 
   favorites = malloc(working_scp->no_students * sizeof(int));
 
   for (i = 1; i <= working_scp->no_students; i++) {
-    favorites[i-1] = working_scp->preferences[i-1][0];
+    done = 0;
+    for (k = 1; k <= working_scp->no_eligible_schools[i-1] && !done; k++) {
+      j = working_scp->preferences[i-1][k-1];
+      if (working_scp->quotas[j-1] > 0.000001) {
+	done = 1;
+	favorites[i-1] = j;
+      }
+    }
+    if (!done) {
+      j = working_scp->preferences[i-1][0];
+      favorites[i-1] = j;
+    }
   }
   
   return favorites;

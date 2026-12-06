@@ -342,7 +342,7 @@ int students_are_fully_allocated(partial_alloc* my_alloc, process_scp* myscp) {
 }
 
 int is_a_feasible_allocation(partial_alloc* my_alloc, process_scp* myscp) {
-  int i, j;
+  int i, j, exceeded;
   double sum;
   
   if (!students_are_fully_allocated(my_alloc, myscp)) {
@@ -351,6 +351,7 @@ int is_a_feasible_allocation(partial_alloc* my_alloc, process_scp* myscp) {
     return 0;
   }
 
+  exceeded = 0;
   for (j = 1; j <= myscp->no_schools; j++) {
     sum = 0.0;
     for (i = 1; i <= myscp->no_students; i++) {
@@ -360,11 +361,16 @@ int is_a_feasible_allocation(partial_alloc* my_alloc, process_scp* myscp) {
 
       fprintf(stderr, "School %i's quota is exceeded.\n", j);
       
-      return 0;
+      exceeded = 1;;
     }
   }
 
-  return 1;
+  if (exceeded) {
+    return 0;
+  }
+  else {
+    return 1;
+  }
 }
 
 int is_feasible_for_input_scp(partial_alloc* my_alloc, input_sch_ch_prob* myiscp) {
@@ -658,6 +664,17 @@ partial_alloc partial_allocation_from_pure(pure_alloc* my_alloc) {
   for (i = 1; i <= nst; i++) {
     for (j = 1; j <= nsc; j++) {
       set_dbl_entry(&(my_partial.sparse), i, j, (double)get_integer_entry(my_alloc, i, j));
+    }
+  }
+
+  for (i = 1; i <= nst; i++) {
+    double sum = 0.0;
+    for (j = 1; j <= nsc; j++) {
+      sum += dbl_entry(&(my_partial.sparse), i, j);
+    }
+    if (sum < 0.999) {
+      fprintf(stderr, "Student %i has sum = %1.2f.\n", i, sum);
+      exit(0);
     }
   }
   
