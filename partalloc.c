@@ -568,6 +568,70 @@ partial_alloc right_sub_process_feasible_guide(partial_alloc* feasible_guide,
   return new_guide;
 }
 
+input_sch_ch_prob unconsumed_becomes_impossible_scp(input_sch_ch_prob* myscp,
+						    partial_alloc* alloc) {
+  int i, j, k, nst, nsc, cursor;
+  
+  input_sch_ch_prob answer;
+
+  nst = myscp->no_students;
+  nsc = myscp->no_schools;
+
+  answer.no_students = nst;
+  answer.no_schools = nsc;
+
+  answer.quotas = malloc(nsc * sizeof(int));
+  for (j = 1; j <= nsc; j++) {
+    answer.quotas[j-1] = myscp->quotas[j-1];
+  }
+
+  answer.no_eligible_schools = malloc(nst * sizeof(int));
+  for (i = 1; i <= nst; i++) {
+    answer.no_eligible_schools[i-1] = 0;
+    for (k = 1; k <= myscp->no_eligible_schools[i-1]; k++) {
+      j = myscp->preferences[i-1][k-1];
+      if (get_entry(alloc, i, j) > 0.000001) {
+	answer.no_eligible_schools[i-1]++;
+      }
+    }
+  }
+
+  answer.preferences = malloc(nst * sizeof(int*));
+  for (i = 1; i <= nst; i++) {
+    answer.preferences[i-1] = malloc(answer.no_eligible_schools[i-1] * sizeof(int));
+    cursor = 0;
+    for (k = 1; k <= myscp->no_eligible_schools[i-1]; k++) {
+      j = myscp->preferences[i-1][k-1];
+      if (get_entry(alloc, i, j) > 0.000001) {
+	cursor++;
+	answer.preferences[i-1][cursor-1] = j;;
+      }
+    }
+  }
+
+  answer.priorities = malloc(nst * sizeof(int*));
+  for (i = 1; i <= nst; i++) {
+    answer.priorities[i-1] = malloc(nsc * sizeof(int));
+    for (j = 1; j <= nsc; j++) {
+      answer.priorities[i-1][j-1] = 0;
+    }
+    for (k = 1; k <= myscp->no_eligible_schools[i-1]; k++) {
+      j = myscp->preferences[i-1][k-1];
+      if (get_entry(alloc, i, j) > 0.000001) {
+	answer.priorities[i-1][j-1] = myscp->priorities[i-1][j-1];
+      }
+    }
+  }
+
+  /*
+  answer.priorities = reduced_sp_mat(myscp->priorities, nst, nsc,
+				     answer.no_eligible_schools,
+				     answer.preferences);
+  */
+
+  return answer;
+}
+
 void increment_partial_alloc(partial_alloc* base, partial_alloc* increment,
 			     element_list* stu_index,element_list* sch_index) {
   int i,j;

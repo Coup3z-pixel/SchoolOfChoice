@@ -49,6 +49,9 @@ int* new_nos_active_cols(dbl_sparse_matrix* mydsp,
 int** new_index_of_active_cols(dbl_sparse_matrix* mydsp,
 			       subset* J_subset, subset* P_subset);
 
+int_sparse_matrix reduced_sp_mat(int** given, int no_rows, int no_cols,
+				 int* new_no_elig, int** new_pref);
+
 dbl_sparse_matrix zero_dbl_sp_mat_for_subsets(dbl_sparse_matrix* mydsp,
 						     subset* J_subset,
 						     subset* P_subset);

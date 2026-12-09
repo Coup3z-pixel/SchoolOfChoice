@@ -242,6 +242,39 @@ int** new_index_of_active_cols(dbl_sparse_matrix* mydsp,
   return new_index;
 }
 
+int_sparse_matrix reduced_sp_mat(int** given, int no_rows, int no_cols,
+				 int* new_no_elig, int** new_pref) {
+  int i, j;
+  
+  int_sparse_matrix answer;
+
+  answer.no_rows = no_rows;
+  answer.no_cols = no_cols;
+
+  answer.nos_active_cols = malloc(answer.no_rows * sizeof(int));
+  for (i = 1; i <= answer.no_rows; i++) {
+    answer.nos_active_cols[i-1] = new_no_elig[i-1];
+  }
+  
+  answer.index_of_active_cols = malloc(answer.no_rows * sizeof(int*));
+  for (i = 1; i <= answer.no_rows; i++) {
+    answer.index_of_active_cols[i-1] = malloc(answer.nos_active_cols[i-1] * sizeof(int));
+    for (j = 1; j <= answer.nos_active_cols[i-1]; j++) {
+      answer.index_of_active_cols[i-1][j-1] = new_pref[i-1][j-1];
+    }
+  }
+  
+  answer.entries = malloc(answer.no_rows * sizeof(int*));
+  for (i = 1; i <= answer.no_rows; i++) {
+    answer.entries[i-1] = malloc(answer.nos_active_cols[i-1] * sizeof(int));
+    for (j = 1; j <= answer.nos_active_cols[i-1]; j++) {
+      answer.entries[i-1][j-1] = given[i-1][j-1];
+    }
+  }
+    
+  return answer;
+}
+
 dbl_sparse_matrix zero_dbl_sp_mat_for_subsets(dbl_sparse_matrix* mydsp,
 						     subset* J_subset, subset* P_subset) {
   int i, j;

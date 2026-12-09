@@ -1,6 +1,6 @@
 #include "gcpscode.h" 
 
-partial_alloc simple_GCPS_alloc(input_sch_ch_prob* input) {
+partial_alloc simple_GCPS_alloc(input_sch_ch_prob* input, int allow_type) {
   run_data* data;
 
   partial_alloc answer;
@@ -11,7 +11,7 @@ partial_alloc simple_GCPS_alloc(input_sch_ch_prob* input) {
   data->no_pivots = 0;
   data->h_sum = 0;
 
-  answer = GCPS_allocation(input, data); 
+  answer = GCPS_allocation(input, allow_type, data); 
 
   /*
   printf("There were %d segments, %d splits, %d new pivots, %d old
@@ -24,8 +24,7 @@ partial_alloc simple_GCPS_alloc(input_sch_ch_prob* input) {
   return answer;
 }
 
-partial_alloc GCPS_allocation(input_sch_ch_prob* input, 
-				  run_data* data) {
+partial_alloc GCPS_allocation(input_sch_ch_prob* input, int allow_type, run_data* data) {
   partial_alloc feasible_guide;
   process_scp input_pr_scp;
   pure_alloc pure_da;
@@ -38,37 +37,14 @@ partial_alloc GCPS_allocation(input_sch_ch_prob* input,
   
   input_pr_scp = process_scp_from_input(input);  
 
-  return GCPS_allocation_with_guide(&input_pr_scp,&feasible_guide, data);
-}
-
-partial_alloc simple_GCPS_alloc_with_guide(input_sch_ch_prob* input, 
-					   partial_alloc* feasible_guide) {
-
-  process_scp input_pr_scp;
-
-  partial_alloc answer;
-
-  run_data* data;
-  data = malloc(sizeof(run_data));
-  data->no_segments = 0;
-  data->no_splits = 0;
-  data->no_pivots = 0;
-  data->h_sum = 0;
-
-  input_pr_scp = process_scp_from_input(input);
-
-  answer = GCPS_allocation_with_guide(&input_pr_scp, 
-					  feasible_guide, data);
-
-  free(data);
-
-  return answer;
+  return GCPS_allocation_with_guide(&input_pr_scp, &feasible_guide, allow_type, data);
 }
 
 
 partial_alloc GCPS_allocation_with_guide(process_scp* input, 
-					     partial_alloc* feasible_guide,
-					     run_data* data) {  
+					 partial_alloc* feasible_guide,
+					 int allow_type,
+					 run_data* data) {  
   int nst, nsc;
 
   double remaining_requirement; 
@@ -84,8 +60,9 @@ partial_alloc GCPS_allocation_with_guide(process_scp* input,
   P_subset = nullset(nsc);
 
   remaining_requirement = compute_until_next_critical_pair(input, feasible_guide, &final_alloc, 
-						   &P_subset, &J_subset,
-						   data);
+							   &P_subset, &J_subset,
+							   allow_type,
+							   data);
 
   if (remaining_requirement < 0.0000001) {  
     destroy_subset(P_subset);
@@ -99,11 +76,9 @@ partial_alloc GCPS_allocation_with_guide(process_scp* input,
   
   data->no_splits++;
 
-  descend_to_left_subproblem(input, &final_alloc, feasible_guide,
-					&P_subset, &J_subset, data);
+  descend_to_left_subproblem(input, &final_alloc, feasible_guide, &P_subset, &J_subset, 0, data);
   
-  descend_to_right_subproblem(input, &final_alloc, feasible_guide,
-					 &P_subset, &J_subset, data);
+  descend_to_right_subproblem(input, &final_alloc, feasible_guide, &P_subset, &J_subset, 0, data);
   
   destroy_subset(P_subset);
   destroy_subset(J_subset);
@@ -112,22 +87,22 @@ partial_alloc GCPS_allocation_with_guide(process_scp* input,
 }
 
 void descend_to_left_subproblem(process_scp* working_scp,
-				    partial_alloc* final_alloc,
-				    partial_alloc* feasible_guide,
-				    subset* P_subset, subset* J_subset,
-				    run_data* data) {  
+				partial_alloc* final_alloc,
+				partial_alloc* feasible_guide,
+				subset* P_subset, subset* J_subset,
+				int allow_type,
+				run_data* data) {  
   process_scp left_scp;
   partial_alloc left_feas_guide;
   partial_alloc left_increment;
   element_list J_index, P_index;
 
-  fprintf(stderr, "We are descending to the left subproblem.\n");
+  /* fprintf(stderr, "We are descending to the left subproblem.\n"); */
   
   left_scp = left_sub_process_scp(working_scp, J_subset, P_subset);    
   left_feas_guide = left_sub_process_feasible_guide(feasible_guide, J_subset, P_subset);
   
-  left_increment = GCPS_allocation_with_guide(&left_scp,
-						  &left_feas_guide, /*&left_list,*/ data);
+  left_increment = GCPS_allocation_with_guide(&left_scp, &left_feas_guide, allow_type, data);
     
   J_index = element_list_of_subset(J_subset);
   P_index = element_list_of_subset(P_subset);
@@ -140,16 +115,17 @@ void descend_to_left_subproblem(process_scp* working_scp,
 }
 
 void descend_to_right_subproblem(process_scp* working_scp,
-				     partial_alloc* final_alloc, 
-				     partial_alloc* feasible_guide,
-				     subset* P_subset, subset* J_subset,
-				     run_data* data) {
+				 partial_alloc* final_alloc, 
+				 partial_alloc* feasible_guide,
+				 subset* P_subset, subset* J_subset,
+				 int allow_type,
+				 run_data* data) {
   process_scp right_scp;
   partial_alloc right_feas_guide;
   partial_alloc right_increment;
   element_list J_index, P_index;
 
-  fprintf(stderr, "We are descending to the right subproblem.\n");
+  /* fprintf(stderr, "We are descending to the right subproblem.\n"); */
 
   right_scp = right_sub_process_scp(working_scp, J_subset, P_subset);
   destroy_process_scp(*working_scp); 
@@ -157,8 +133,7 @@ void descend_to_right_subproblem(process_scp* working_scp,
   right_feas_guide = right_sub_process_feasible_guide(feasible_guide, J_subset, P_subset);
   destroy_partial_alloc(*feasible_guide);
 
-  right_increment = GCPS_allocation_with_guide(&right_scp, 
-						   &right_feas_guide, data);
+  right_increment = GCPS_allocation_with_guide(&right_scp, &right_feas_guide, allow_type, data);
   
   J_index = element_list_of_complement(J_subset);    
   P_index = element_list_of_complement(P_subset);
@@ -168,4 +143,29 @@ void descend_to_right_subproblem(process_scp* working_scp,
   destroy_partial_alloc(right_increment);
   destroy_element_list(J_index);
   destroy_element_list(P_index);
+}
+
+/* The following is still used in gcpsa and gcpsb, but is on the way out. */
+
+partial_alloc simple_GCPS_alloc_with_guide(input_sch_ch_prob* input, 
+					   partial_alloc* feasible_guide,
+					   int allow_type) {
+  process_scp input_pr_scp;
+  
+  input_pr_scp = process_scp_from_input(input);  
+
+  partial_alloc answer;
+
+  run_data* data;
+  data = malloc(sizeof(run_data));
+  data->no_segments = 0;
+  data->no_splits = 0;
+  data->no_pivots = 0;
+  data->h_sum = 0;
+
+  answer = GCPS_allocation_with_guide(&input_pr_scp, feasible_guide, allow_type, data);
+
+  free(data);
+
+  return answer;
 }

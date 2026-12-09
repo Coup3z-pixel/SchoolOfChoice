@@ -312,6 +312,27 @@ void make_alloc_eff_and_par_dominant(partial_alloc* my_alloc, process_scp* myscp
   destroy_dgraph(graph);
 }
 
+/************* Functions related to stochastic dominance ******************/
+
+double max_manipulation_benefit(int no_obs, double* base, double* manip) {
+  int i, j;
+  double maximum, sum_base, sum_manip;
+
+  maximum = 0.0;
+
+  for (i = 1; i < no_obs; i++) {
+    sum_base = 0.0;
+    sum_manip = 0.0;
+    for (j = 1; j <= i; j++) {
+      sum_base += base[j-1];
+      sum_manip += manip[j-1];
+    }
+    maximum = max(maximum, sum_manip - sum_base);
+  }
+
+  return maximum;
+}
+
 /*************************/
 
 void fprint_arc(int i, int j, int k, int l) {

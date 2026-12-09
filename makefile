@@ -19,7 +19,7 @@ LDFLAGS= -fsanitize=address -static-libsan -lm
 # CFLAGS=-I. -Wall -Wextra -fsanitize=address -g
 # LDFLAGS= -fsanitize=address -static-libasan -lm
 
-all: makex da gcps gcpsa gcpsb effpardo purify mcca
+all: makex da gcps hipriapp gcpsa gcpsb effpardo purify mcca
 
 makex: makex.c normal.o subset.o sprsmtrx.o schchprob.o  makexcode.o
 	$(CC) -o makex makex.c normal.o subset.o sprsmtrx.o schchprob.o makexcode.o $(LDFLAGS)
@@ -29,6 +29,9 @@ da: da.c normal.o parser.o subset.o schchprob.o partalloc.o sprsmtrx.o defaccep.
 
 gcps: gcps.c normal.o parser.o subset.o schchprob.o partalloc.o pivot.o endpoint.o segment.o getbtheta.o pairlist.o dgraph.o efficient.o purifycode.o sprsmtrx.o defaccep.o gcpscode.o
 	$(CC) -o gcps gcps.c normal.o parser.o subset.o schchprob.o partalloc.o pivot.o endpoint.o segment.o getbtheta.o pairlist.o dgraph.o efficient.o purifycode.o sprsmtrx.o defaccep.o gcpscode.o $(LDFLAGS)
+
+hipriapp: hipriapp.c normal.o parser.o subset.o schchprob.o partalloc.o pivot.o endpoint.o segment.o getbtheta.o pairlist.o dgraph.o efficient.o purifycode.o sprsmtrx.o defaccep.o gcpscode.o
+	$(CC) -o hipriapp hipriapp.c normal.o parser.o subset.o schchprob.o partalloc.o pivot.o endpoint.o segment.o getbtheta.o pairlist.o dgraph.o efficient.o purifycode.o sprsmtrx.o defaccep.o gcpscode.o $(LDFLAGS)
 
 gcpsa: gcpsa.c gcpsacode.o mcccode.o fdamcc.o vecmatrx.o gcpscode.o defaccep.o segment.o getbtheta.o endpoint.o pivot.o pairlist.o dgraph.o efficient.o partalloc.o subset.o normal.o parser.o schchprob.o sprsmtrx.o
 	$(CC) -o gcpsa gcpsa.c gcpsacode.o mcccode.o fdamcc.o vecmatrx.o gcpscode.o defaccep.o segment.o getbtheta.o endpoint.o pivot.o pairlist.o dgraph.o efficient.o partalloc.o subset.o normal.o parser.o schchprob.o sprsmtrx.o $(LDFLAGS)
@@ -47,5 +50,5 @@ purify: purify.c normal.o parser.o subset.o partalloc.o purifycode.o sprsmtrx.o 
 
 
 clean:
-	rm *.o *~ makex da gcps gcpsa gcpsb effpardo purify mcca
+	rm *.o *~ makex da gcps hipriapp gcpsa gcpsb effpardo purify mcca
 

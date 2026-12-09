@@ -153,10 +153,11 @@ int btheta_is_OK(int_sparse_matrix* btheta, int* favorites, int* allowed_to_eat,
 
 
 int compute_next_path_segment_or_find_critical_pair(process_scp* working_scp,
-							partial_alloc* feasible_guide,
-							partial_alloc* final_alloc, 
-							subset* P_subset, subset* J_subset,
-							run_data* data) {
+						    partial_alloc* feasible_guide,
+						    partial_alloc* final_alloc, 
+						    subset* P_subset, subset* J_subset,
+						    int allow_type,
+						    run_data* data) {
   int nst, nsc, critical_pair_found;
 
   int* sch_fully_alloc;
@@ -174,10 +175,14 @@ int compute_next_path_segment_or_find_critical_pair(process_scp* working_scp,
   } 
 
   allowed_to_eat = malloc(nst * sizeof(int));
-  
-  /* always_allowed(working_scp, allowed_to_eat); */
-  
-  top_priority_applicants(working_scp, allowed_to_eat);
+
+  if (allow_type == 0) {  
+    always_allowed(working_scp, allowed_to_eat);
+  }
+
+  if (allow_type == 1) {
+    top_priority_applicants(working_scp, allowed_to_eat);
+  }
   
   sch_fully_alloc = compute_fully_allocated_schools(working_scp, feasible_guide);
   
@@ -225,6 +230,7 @@ double compute_until_next_critical_pair(process_scp* working_scp,
 					partial_alloc* feasible_guide,
 					partial_alloc* final_alloc, 
 					subset* P_subset, subset* J_subset,
+					int allow_type,
 					run_data* data) {
   
   int critical_pair_found;
@@ -239,10 +245,11 @@ double compute_until_next_critical_pair(process_scp* working_scp,
   while (!critical_pair_found && total_requirement(working_scp) > 0.000001) {
 
     critical_pair_found = compute_next_path_segment_or_find_critical_pair(working_scp,
-									      feasible_guide,
-									      final_alloc, 
-									      P_subset, J_subset,
-									      data);
+									  feasible_guide,
+									  final_alloc, 
+									  P_subset, J_subset,
+									  allow_type,
+									  data);
   }
   
   return maximum_requirement(working_scp);

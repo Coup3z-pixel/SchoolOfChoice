@@ -40,6 +40,10 @@ int rank_gain_of_loop(process_scp* myscp, stu_sch_pair_list_node* loop);
 void make_alloc_eff_and_par_dominant(partial_alloc* my_alloc, process_scp* myscp,
 				     int ex_ante_stable);
 
+/************* Functions related to stochastic dominance ******************/
+
+double max_manipulation_benefit(int no_obs, double* base, double* manip);
+
 /*****************************/
 
 void fprint_arc(int i, int j, int k, int l);

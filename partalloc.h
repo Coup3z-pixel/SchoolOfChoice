@@ -82,6 +82,9 @@ partial_alloc left_sub_process_feasible_guide(partial_alloc* feasible_guide,
 partial_alloc right_sub_process_feasible_guide(partial_alloc* feasible_guide,
 					  subset* J_subset, subset* P_subset);
 
+input_sch_ch_prob unconsumed_becomes_impossible_scp(input_sch_ch_prob* myscp,
+						    partial_alloc* alloc);
+
 void increment_partial_alloc(partial_alloc* base, partial_alloc* increment,
 			     element_list* stu_index, element_list* sch_index);
 

@@ -37,6 +37,8 @@ int maximum_input_priority(input_sch_ch_prob* myiscp);
 
 int maximum_priority(process_scp* myscp);
 
+void compress_priorities(input_sch_ch_prob* myiscp);
+
 double maximum_requirement(process_scp* myscp);
 
 double total_requirement(process_scp* myscp);

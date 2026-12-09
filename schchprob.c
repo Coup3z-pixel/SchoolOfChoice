@@ -48,6 +48,66 @@ int maximum_input_priority(input_sch_ch_prob* myiscp) {
   return answer;
 }
 
+void compress_priorities(input_sch_ch_prob* myiscp) {
+  int i, j, k, nst, nsc;
+
+  int* max_priorities;
+  int** scorecard;
+
+  nst = myiscp->no_students;
+  nsc = myiscp->no_schools;
+
+  max_priorities = malloc(nsc * sizeof(int));
+  for (j = 1; j <= nsc; j++) {
+    max_priorities[j-1] = 0;
+  }
+
+  for (i = 1; i <= nst; i++) {
+    for (k = 1; k <= myiscp->no_eligible_schools[i-1]; k++) {
+      j = myiscp->preferences[i-1][k-1];
+      max_priorities[j-1] = max(max_priorities[j-1], myiscp->priorities[i-1][j-1]);
+    }
+  }
+
+  scorecard = malloc(nsc * sizeof(int*));
+  for (j = 1; j <= nsc; j++) {
+    scorecard[j-1] = malloc((max_priorities[j-1] + 1) * sizeof(int));
+    for (k = 0; k <= max_priorities[j-1]; k++) {
+      scorecard[j-1][k] = 0;
+    }
+  }
+
+  for (i = 1; i <= nst; i++) {
+    for (k = 1; k <= myiscp->no_eligible_schools[i-1]; k++) {
+      j = myiscp->preferences[i-1][k-1];
+      scorecard[j-1][myiscp->priorities[i-1][j-1]]++;
+    }
+  }
+  
+  for (j = 1; j <= nsc; j++) {
+    int deficit = 0;
+    for (k = 0; k <= max_priorities[j-1]; k++) {
+      int temp = k - deficit;
+      if (scorecard[j-1][k] == 0) {
+	deficit++;
+      }
+      scorecard[j-1][k] = temp;
+    }
+  }
+  
+  for (i = 1; i <= nst; i++) {
+    for (j = 1; j <= nsc; j++) {
+      myiscp->priorities[i-1][j-1] = scorecard[j-1][myiscp->priorities[i-1][j-1]];
+    }
+  }
+
+  free(max_priorities);
+  for (j = 1; j <= nsc; j++) {
+    free(scorecard[j-1]);
+  }
+  free(scorecard);
+}
+
 double maximum_requirement(process_scp* myscp) {
   int i, nst;
   
